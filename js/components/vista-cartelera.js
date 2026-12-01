@@ -1,4 +1,5 @@
-import { obtenerExamenes } from '../storage.js';
+// R4: Importar la búsqueda de estudiantes para validar el documento al iniciar examen
+import { obtenerExamenes, buscarEstudiantePorId } from '../storage.js';
 
 const IMAGENES_EXAMENES = [
   {
@@ -492,6 +493,19 @@ class VistaCartelera extends HTMLElement {
           background-color: #1ca33c;
         }
 
+        /* R4: Mensaje de error cuando el estudiante no está registrado */
+        .mensaje-error {
+          display: none;
+          background-color: #FBE9EB;
+          color: #4A0E17;
+          border-left: 4px solid var(--q-negative, #631622);
+          padding: 10px 12px;
+          border-radius: 4px;
+          font-size: 0.86rem;
+          font-weight: 500;
+          margin-bottom: 14px;
+        }
+
         .vacio {
           max-width: 480px;
           margin: 0 auto;
@@ -558,17 +572,16 @@ class VistaCartelera extends HTMLElement {
             <h3 id="modal-titulo-examen">Datos del Estudiante</h3>
           </div>
           <div class="modal-body">
-            <p>Ingresa tus datos para asociar tu calificación al examen.</p>
+            <p>Ingresa tu número de documento para verificar si estás registrado y comenzar el examen.</p>
+
+            <!-- R4: Alerta si el estudiante no existe en el registro -->
+            <div class="mensaje-error" id="error-estudiante" role="alert"></div>
 
             <form id="form-estudiante">
+              <!-- R4: Pedir únicamente el documento del estudiante -->
               <div class="campo">
-                <label for="est-id">Número de identificación</label>
-                <input type="text" id="est-id" placeholder="Ej: 1098765432" required>
-              </div>
-
-              <div class="campo">
-                <label for="est-nombre">Nombre completo</label>
-                <input type="text" id="est-nombre" placeholder="Ej: María Fernanda Gómez" required>
+                <label for="est-id">Número de documento</label>
+                <input type="text" id="est-id" placeholder="Ej: 1002" required>
               </div>
 
               <div class="botones-modal">
@@ -588,6 +601,8 @@ class VistaCartelera extends HTMLElement {
     const modal = this.shadowRoot.getElementById('modal-registro');
     const tituloModal = this.shadowRoot.getElementById('modal-titulo-examen');
     const form = this.shadowRoot.getElementById('form-estudiante');
+    const inputId = this.shadowRoot.getElementById('est-id');
+    const cajaError = this.shadowRoot.getElementById('error-estudiante');
 
     this.shadowRoot.querySelectorAll('.btn-elegir').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -596,29 +611,59 @@ class VistaCartelera extends HTMLElement {
         if (!this.examenSeleccionado) return;
 
         tituloModal.textContent = this.examenSeleccionado.titulo;
+        inputId.value = '';
+        cajaError.textContent = '';
+        cajaError.style.display = 'none';
         modal.classList.add('activo');
+        inputId.focus();
       });
     });
 
     this.shadowRoot.getElementById('btn-cancelar-modal').addEventListener('click', () => {
       modal.classList.remove('activo');
+      inputId.value = '';
+      cajaError.textContent = '';
+      cajaError.style.display = 'none';
       this.examenSeleccionado = null;
+    });
+
+    inputId.addEventListener('input', () => {
+      cajaError.style.display = 'none';
     });
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
 
-      const identificacion = this.shadowRoot.getElementById('est-id').value.trim();
-      const nombre = this.shadowRoot.getElementById('est-nombre').value.trim();
+      const identificacion = inputId.value.trim();
 
       if (!this.examenSeleccionado) return;
+
+      if (identificacion === '') {
+        cajaError.textContent = 'Por favor ingresa tu número de documento.';
+        cajaError.style.display = 'block';
+        return;
+      }
+
+      // R4: Verificar si el documento corresponde a un estudiante registrado
+      const estudianteRegistrado = buscarEstudiantePorId(identificacion);
+
+      if (estudianteRegistrado === null) {
+        cajaError.textContent = 'No puedes realizar el examen porque no estás registrado como estudiante.';
+        cajaError.style.display = 'block';
+        return;
+      }
+
+      cajaError.style.display = 'none';
 
       this.dispatchEvent(new CustomEvent('navegar', {
         detail: {
           ruta: 'resolver',
           datosExtra: {
             examen: this.examenSeleccionado,
-            estudiante: { identificacion, nombre }
+            estudiante: {
+              identificacion: estudianteRegistrado.identificacion,
+              nombre: estudianteRegistrado.nombre
+            }
           }
         },
         bubbles: true,

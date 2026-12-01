@@ -3,6 +3,8 @@ const CLAVE_USUARIOS = 'acme_usuarios';
 const CLAVE_EXAMENES = 'acme_examenes';
 const CLAVE_SESION = 'acme_sesion_activa';
 const CLAVE_RESULTADOS = 'acme_resultados';
+// R1: Clave para guardar los estudiantes registrados en localStorage
+const CLAVE_ESTUDIANTES = 'acme_estudiantes';
 
 // =========================================================================
 // 1. DATOS INICIALES (Semilla base con usuario admin y 12 exámenes)
@@ -423,6 +425,20 @@ export function inicializarDatos() {
     ];
     localStorage.setItem(CLAVE_EXAMENES, JSON.stringify(examenesIniciales));
   }
+
+  // R1: Semilla inicial de estudiantes si localStorage aún no tiene registros
+  if (!localStorage.getItem(CLAVE_ESTUDIANTES)) {
+    const estudiantesIniciales = [
+      {
+        identificacion: '1002',
+        nombre: 'Ana Sofía Pérez',
+        email: 'ana.perez@acmeschool.edu',
+        genero: 'Femenino',
+        fechaNacimiento: '2005-08-19'
+      }
+    ];
+    localStorage.setItem(CLAVE_ESTUDIANTES, JSON.stringify(estudiantesIniciales));
+  }
 }
 
 // =========================================================================
@@ -511,4 +527,39 @@ export function guardarResultado(resultado) {
 
 export function obtenerResultados() {
   return JSON.parse(localStorage.getItem(CLAVE_RESULTADOS)) || [];
+}
+
+// =========================================================================
+// 6. GESTIÓN DE ESTUDIANTES (R1)
+// =========================================================================
+// R1: Obtener todos los estudiantes guardados en localStorage
+export function obtenerEstudiantes() {
+  return JSON.parse(localStorage.getItem(CLAVE_ESTUDIANTES)) || [];
+}
+
+// R1: Buscar un estudiante por su número de identificación
+export function buscarEstudiantePorId(identificacion) {
+  const estudiantes = obtenerEstudiantes();
+  const idBuscado = String(identificacion || '').trim();
+  return estudiantes.find(est => est.identificacion === idBuscado) || null;
+}
+
+// R1: Crear un estudiante nuevo o actualizar uno existente por identificación
+export function guardarEstudiante(nuevoEstudiante) {
+  const estudiantes = obtenerEstudiantes();
+  const indice = estudiantes.findIndex(est => est.identificacion === nuevoEstudiante.identificacion);
+
+  if (indice !== -1) {
+    estudiantes[indice] = nuevoEstudiante;
+  } else {
+    estudiantes.push(nuevoEstudiante);
+  }
+
+  localStorage.setItem(CLAVE_ESTUDIANTES, JSON.stringify(estudiantes));
+}
+
+// R1: Eliminar un estudiante según su identificación
+export function eliminarEstudiante(identificacion) {
+  const estudiantes = obtenerEstudiantes().filter(est => est.identificacion !== identificacion);
+  localStorage.setItem(CLAVE_ESTUDIANTES, JSON.stringify(estudiantes));
 }

@@ -4,6 +4,8 @@ import './components/acme-navbar.js';
 import './components/vista-cartelera.js';
 import './components/vista-login.js';
 import './components/vista-usuarios.js';
+// R3: Importar el nuevo Web Component de gestión de estudiantes
+import './components/vista-estudiantes.js';
 import './components/vista-examenes.js';
 import './components/vista-resolver.js';
 
@@ -17,9 +19,10 @@ const app = document.getElementById('app');
 export function navegarA(ruta, datosExtra = null) {
   const usuarioLogueado = obtenerSesionActual();
 
-  // CANDADO DE SEGURIDAD: Si intenta entrar a usuarios o exámenes sin iniciar sesión,
+  // CANDADO DE SEGURIDAD: Si intenta entrar a usuarios, estudiantes o exámenes sin iniciar sesión,
   // lo mandamos directo a la pantalla de Login.
-  if ((ruta === 'usuarios' || ruta === 'examenes') && !usuarioLogueado) {
+  // R3: Proteger la ruta de estudiantes para que solo entren docentes o administrativos
+  if ((ruta === 'usuarios' || ruta === 'estudiantes' || ruta === 'examenes') && !usuarioLogueado) {
     ruta = 'login';
   }
 
@@ -38,6 +41,11 @@ export function navegarA(ruta, datosExtra = null) {
 
     case 'usuarios':
       app.innerHTML = '<vista-usuarios></vista-usuarios>';
+      break;
+
+    // R3: Mostrar la vista de gestión de estudiantes
+    case 'estudiantes':
+      app.innerHTML = '<vista-estudiantes></vista-estudiantes>';
       break;
 
     case 'examenes':

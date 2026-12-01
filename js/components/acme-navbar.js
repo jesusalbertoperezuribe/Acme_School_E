@@ -143,6 +143,11 @@ class AcmeNavbar extends HTMLElement {
           background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.18), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.15)), linear-gradient(180deg, #287044, #143d26);
         }
 
+        /* R3: Botón estilo lomo de libro para el módulo de estudiantes */
+        #btn-estudiantes {
+          background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.18), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.15)), linear-gradient(180deg, #9a6729, #694018);
+        }
+
         #btn-cartelera {
           background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.18), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.15)), linear-gradient(180deg, #8b3034, #57191e);
         }
@@ -213,6 +218,8 @@ class AcmeNavbar extends HTMLElement {
           ${sesion ? `
             <span class="usuario-info">${sesion.nombre} · ${sesion.cargo}</span>
             <button id="btn-usuarios">Usuarios</button>
+            <!-- R3: Acceso al módulo de gestión de estudiantes para sesión iniciada -->
+            <button id="btn-estudiantes">Estudiantes</button>
             <button id="btn-examenes">Exámenes</button>
             <button id="btn-cartelera">Cartelera</button>
             <button id="btn-salir" class="btn-salir">Salir</button>
@@ -229,6 +236,8 @@ class AcmeNavbar extends HTMLElement {
 
     if (sesion) {
       this.shadowRoot.getElementById('btn-usuarios').addEventListener('click', () => this.irA('usuarios'));
+      // R3: Navegar a la vista de estudiantes al hacer clic
+      this.shadowRoot.getElementById('btn-estudiantes').addEventListener('click', () => this.irA('estudiantes'));
       this.shadowRoot.getElementById('btn-examenes').addEventListener('click', () => this.irA('examenes'));
       this.shadowRoot.getElementById('btn-salir').addEventListener('click', () => {
         cerrarSesion();
